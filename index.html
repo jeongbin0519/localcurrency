@@ -1,1 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>경기도 지역화폐 온라인 결제 확대 제안</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Daangn Orange Accent -->
+    <!-- Application Structure Plan: A single-page dashboard design with sticky navigation for non-linear exploration. Key sections include an interactive commission comparison chart with details-on-demand, visually distinct cards for benefits, and an accordion for the Q&A. This structure was chosen to guide committee members directly to the most persuasive data points (the 0% commission) while allowing them to explore supporting arguments at their own pace, which is more effective than a static, linear document. -->
+    <!-- Visualization & Content Choices: 1. Commission Data -> Goal: Compare -> Viz: Horizontal Bar Chart -> Interaction: None on chart, but linked to tabs below -> Justification: Immediately highlights the key financial benefit for merchants. -> Library: Chart.js/Canvas. 2. Platform Details -> Goal: Organize/Compare -> Viz: Tabbed content panels -> Interaction: Click tabs to show/hide content -> Justification: Presents detailed comparisons without clutter. -> Library: Vanilla JS. 3. Q&A -> Goal: Organize/Inform -> Viz: Accordion List -> Interaction: Click to expand/collapse -> Justification: Standard UX for FAQs, clean and user-controlled. -> Library: Vanilla JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .chart-container { position: relative; width: 100%; max-width: 800px; margin-left: auto; margin-right: auto; height: 300px; max-height: 40vh; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        .nav-link { transition: color 0.3s; }
+        .nav-link.active { color: #F97316; font-weight: 700; }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #F97316;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4">
+            <nav class="flex justify-between items-center py-4">
+                <h1 class="text-xl md:text-2xl font-bold text-slate-900">지역화폐 온라인 결제 확대 제안</h1>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#summary" class="nav-link text-slate-600 hover:text-orange-500">제안 개요</a>
+                    <a href="#comparison" class="nav-link text-slate-600 hover:text-orange-500">핵심 비교</a>
+                    <a href="#benefits" class="nav-link text-slate-600 hover:text-orange-500">기대 효과</a>
+                    <a href="#qna" class="nav-link text-slate-600 hover:text-orange-500">Q&A</a>
+                    <a href="#roadmap" class="nav-link text-slate-600 hover:text-orange-500">서비스 로드맵</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 md:py-16">
+
+        <section id="summary" class="text-center mb-16 md:mb-24 scroll-mt-20">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-orange-600">당근 포장주문·QR오더, 경기지역화폐와 만나다</h2>
+            <p class="max-w-3xl mx-auto text-lg text-slate-600 mb-12">
+                당근 서비스에 지역화폐 온라인 결제를 도입하여 소상공인 부담은 낮추고, 소비자 혜택은 늘려 경기도 지역 경제의 선순환을 강화하는 방안을 제안합니다. '중개수수료 0원' 정책은 공공의 가치를 실현하는 최적의 모델입니다.
+            </p>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                    <div class="text-2xl mb-3">💰</div>
+                    <h3 class="text-xl font-bold mb-2">소상공인 직접 지원</h3>
+                    <p class="text-slate-600">중개수수료 없이 온라인 판로를 확보하고, 지역화폐 결제를 통해 실질적 매출 증대를 이끌어냅니다.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                    <div class="text-2xl mb-3">😊</div>
+                    <h3 class="text-xl font-bold mb-2">소비자 편익 증대</h3>
+                    <p class="text-slate-600">지역화폐 인센티브를 포장주문에도 동일하게 적용받고, 온·오프라인 가격 차별 없는 합리적 소비가 가능해집니다.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                    <div class="text-2xl mb-3">📈</div>
+                    <h3 class="text-xl font-bold mb-2">지역경제 활성화</h3>
+                    <p class="text-slate-600">지역 주민의 소비가 수수료 누수 없이 지역 상점에 전달되어, 건강한 지역 경제 선순환 구조를 만듭니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="comparison" class="mb-16 md:mb-24 scroll-mt-20">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">핵심 비교: 소상공인 부담의 차이</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg text-slate-600 mb-12">
+                당근의 '중개수수료 0원' 정책은 기존 온라인 결제 허용 사례와 비교하여 소상공인에게 가장 큰 혜택을 제공합니다. 아래 차트와 탭을 통해 플랫폼별 특징을 직접 비교해 보세요.
+            </p>
+            <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg border border-slate-200">
+                <div class="chart-container mb-8">
+                    <canvas id="commissionChart"></canvas>
+                </div>
+                <div class="flex justify-center border-b border-slate-200 mb-6">
+                    <button data-target="daangn" class="comparison-tab active-tab font-bold py-2 px-6 text-orange-600 border-b-2 border-orange-600">당근 포장주문·QR오더</button>
+                    <button data-target="public-app" class="comparison-tab text-slate-500 py-2 px-6">공공배달앱</button>
+                    <button data-target="ttaenggyo" class="comparison-tab text-slate-500 py-2 px-6">땡겨요</button>
+                </div>
+                <div id="comparison-content" class="min-h-[150px]">
+                    <div id="daangn" class="comparison-info">
+                        <h4 class="font-bold text-lg mb-2">소상공인 부담 제로(Zero) 지향</h4>
+                        <p class="text-slate-700">주문 중개수수료가 없어 결제수수료 외 추가 비용이 발생하지 않습니다. 지역 커뮤니티 기반으로 단골을 확보하고, 오프라인 매장 방문을 유도하여 상권 활성화에 직접적으로 기여합니다.</p>
+                    </div>
+                    <div id="public-app" class="comparison-info hidden">
+                        <h4 class="font-bold text-lg mb-2">낮은 수수료의 공공 모델</h4>
+                        <p class="text-slate-700">공공 주도로 운영되며 1~2%의 낮은 중개수수료를 통해 소상공인 부담을 덜어주는 것을 목표로 합니다. 지역 내 소비 촉진에 기여합니다.</p>
+                    </div>
+                    <div id="ttaenggyo" class="comparison-info hidden">
+                        <h4 class="font-bold text-lg mb-2">사회공헌 연계 민간 모델</h4>
+                        <p class="text-slate-700">민간에서 운영하지만 2%의 낮은 수수료와 사회공헌 활동을 연계하여 공익적 성격을 가집니다. 지역 내 소비 촉진에 기여합니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="benefits" class="mb-16 md:mb-24 scroll-mt-20">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">모두를 위한 상생 효과</h2>
+             <p class="max-w-3xl mx-auto text-center text-lg text-slate-600 mb-12">
+                당근 포장주문·QR오더에 지역화폐 결제를 도입하면 소상공인, 소비자, 그리고 우리 지역 사회 모두에게 긍정적인 효과를 가져옵니다.
+            </p>
+            <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg border border-slate-200">
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="border-l-4 border-orange-500 pl-4">
+                        <h3 class="text-2xl font-bold mb-4">소상공인 혜택</h3>
+                        <ul class="space-y-3 list-disc list-inside text-slate-700">
+                            <li><span class="font-semibold">비용 절감:</span> 중개수수료 부담 없이 온라인 판로 확보</li>
+                            <li><span class="font-semibold">매출 증대:</span> 지역화폐 사용 고객 유입으로 신규 주문 증가</li>
+                            <li><span class="font-semibold">운영 효율화:</span> QR오더로 매장 내 주문 과정 간소화</li>
+                        </ul>
+                    </div>
+                    <div class="border-l-4 border-green-500 pl-4">
+                        <h3 class="text-2xl font-bold mb-4">소비자 혜택</h3>
+                        <ul class="space-y-3 list-disc list-inside text-slate-700">
+                            <li><span class="font-semibold">편익 증대:</span> 지역화폐 인센티브를 포장주문에도 적용</li>
+                            <li><span class="font-semibold">선택권 확대:</span> 편리한 온라인 주문 채널 추가</li>
+                            <li><span class="font-semibold">가격 신뢰:</span> 온·오프라인 이중가격 문제 해소</li>
+                        </ul>
+                    </div>
+                     <div class="border-l-4 border-blue-500 pl-4">
+                        <h3 class="text-2xl font-bold mb-4">지역경제 혜택</h3>
+                        <ul class="space-y-3 list-disc list-inside text-slate-700">
+                           <li><span class="font-semibold">선순환 강화:</span> 수수료 누수 없이 소비가 소상공인에게 전달</li>
+                           <li><span class="font-semibold">상권 활성화:</span> 온라인 주문이 오프라인 방문으로 연결</li>
+                           <li><span class="font-semibold">정책 효과 극대화:</span> 지역화폐 지원 정책 효과 증대</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="qna" class="mb-16 md:mb-24 scroll-mt-20">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">예상 질의응답 (Q&A)</h2>
+             <p class="max-w-3xl mx-auto text-center text-lg text-slate-600 mb-12">
+                심의 과정에서 제기될 수 있는 주요 질문과 그에 대한 답변입니다. 각 질문을 클릭하여 답변을 확인하실 수 있습니다.
+            </p>
+            <div id="accordion" class="space-y-4 max-w-4xl mx-auto">
+                <div class="accordion-item bg-white rounded-lg shadow-md border border-slate-200">
+                    <button class="accordion-header w-full text-left p-5 font-semibold text-lg flex justify-between items-center">
+                        <span>특정 민간 플랫폼에 혜택을 주는 것 아닌가요?</span>
+                        <span class="accordion-icon transform transition-transform">▼</span>
+                    </button>
+                    <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                        <p class="p-5 pt-0 text-slate-700">혜택의 본질은 플랫폼이 아닌 **'경기도 내 소상공인'**에게 돌아갑니다. 당근의 '중개수수료 0원' 정책은 플랫폼의 이익을 최소화하고 소상공인의 이익을 극대화하는 구조입니다. 이는 특정 사업자 특혜가 아닌, 소상공인 지원이라는 정책 목표를 가장 효과적으로 달성하는 수단으로 보아야 합니다.</p>
+                    </div>
+                </div>
+                 <div class="accordion-item bg-white rounded-lg shadow-md border border-slate-200">
+                    <button class="accordion-header w-full text-left p-5 font-semibold text-lg flex justify-between items-center">
+                        <span>공공배달앱(배달특급)과 역할이 중복되지 않나요?</span>
+                         <span class="accordion-icon transform transition-transform">▼</span>
+                    </button>
+                    <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                        <p class="p-5 pt-0 text-slate-700">경쟁 관계가 아닌 **'상호 보완'** 관계입니다. 당근은 '포장주문'과 '매장 내 QR오더'에 집중하여 배달 중심의 공공배달앱과는 다른 시장을 형성하고 있습니다. 소상공인 입장에서는 배달, 포장 등 자신의 가게에 맞는 다양한 채널을 선택할 수 있게 되어 오히려 선택의 폭이 넓어지는 긍정적 효과가 있습니다.</p>
+                    </div>
+                </div>
+                 <div class="accordion-item bg-white rounded-lg shadow-md border border-slate-200">
+                    <button class="accordion-header w-full text-left p-5 font-semibold text-lg flex justify-between items-center">
+                        <span>지역화폐 부정 사용이나 편법 결제 우려는 없나요?</span>
+                         <span class="accordion-icon transform transition-transform">▼</span>
+                    </button>
+                    <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                        <p class="p-5 pt-0 text-slate-700">시스템적으로 방지 가능합니다. 당근 서비스 내 결제는 사전에 입점이 승인된 경기도 내 소상공인 사업장의 특정 상품에 대해서만 이루어집니다. 이는 오프라인 매장에서 POS 단말기로 결제하는 것과 동일한 구조로, 허위 결제나 부정 사용이 어렵습니다. 모든 거래 기록이 투명하게 관리되므로 추적 및 관리가 용이합니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="roadmap" class="scroll-mt-20">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">당근 포장주문 서비스 로드맵</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg text-slate-600 mb-12">
+                소상공인과 소비자가 함께 성장하는 플랫폼을 목표로, 당근 포장주문 서비스는 다음과 같은 단계별 발전 계획을 가지고 있습니다. 지역화폐 결제 도입은 이 로드맵의 성공적인 완수를 위한 핵심 요소입니다.
+            </p>
+            <div class="max-w-4xl mx-auto">
+                <div class="relative border-l-2 border-orange-200 ml-6 space-y-12 py-4">
+                    
+                    <div class="relative">
+                        <div class="absolute -left-[1.6rem] top-1 w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold ring-8 ring-slate-50">1</div>
+                        <div class="ml-12 p-6 bg-white rounded-lg shadow-md border border-slate-200">
+                            <span class="font-bold text-orange-600 text-lg">2025년 06월</span>
+                            <h4 class="font-bold text-xl mt-1 mb-2">서비스 전국 확대 노출</h4>
+                            <p class="text-slate-700">더 많은 지역의 소상공인과 소비자가 만날 수 있도록 서비스 노출 범위를 전국으로 확대합니다.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="absolute -left-[1.6rem] top-1 w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold ring-8 ring-slate-50">2</div>
+                        <div class="ml-12 p-6 bg-white rounded-lg shadow-md border border-slate-200">
+                            <span class="font-bold text-orange-600 text-lg">2025년 08월</span>
+                            <h4 class="font-bold text-xl mt-1 mb-2">브랜드 입점 및 프로모션 시작</h4>
+                            <ul class="list-disc list-inside text-slate-700 space-y-1">
+                                <li>첫 주문 고객 대상 10% 할인 프로모션</li>
+                                <li>주문 금액의 3% ~ 5% 포인트 적립 혜택 제공</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="absolute -left-[1.6rem] top-1 w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold ring-8 ring-slate-50">3</div>
+                        <div class="ml-12 p-6 bg-white rounded-lg shadow-md border border-slate-200">
+                            <span class="font-bold text-orange-600 text-lg">2025년 10월</span>
+                            <h4 class="font-bold text-xl mt-1 mb-2">통합 마케팅 캠페인 전개</h4>
+                             <ul class="list-disc list-inside text-slate-700 space-y-1">
+                                <li>주요 프랜차이즈 브랜드 대량 입점 추진 (BBQ, 교촌, 파리바게뜨, 배스킨라빈스, 이삭토스트 등)</li>
+                                <li>지역 소상공인 대상 맞춤형 마케팅 및 성장 지원 프로그램 운영</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="absolute -left-[1.6rem] top-1 w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold ring-8 ring-slate-50">4</div>
+                        <div class="ml-12 p-6 bg-white rounded-lg shadow-md border border-slate-200">
+                            <span class="font-bold text-orange-600 text-lg">2026년 1분기</span>
+                            <h4 class="font-bold text-xl mt-1 mb-2">지역 가맹점 확대 및 결제 연동</h4>
+                            <p class="text-slate-700">더 많은 지역 소상공인이 함께할 수 있도록 가맹점을 확대하고, <span class="font-bold text-orange-600">경기도 지역화폐 결제 시스템 도입</span>을 통해 상생 모델을 완성하고자 합니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-800 text-white mt-16">
+        <div class="container mx-auto px-4 py-8 text-center">
+            <h3 class="text-xl font-bold mb-2">모두를 위한 최선의 선택</h3>
+            <p class="max-w-3xl mx-auto text-slate-300">
+                당근 포장주문·QR오더 서비스에 대한 지역화폐 결제 허용은 **소상공인을 직접 지원**하고 **소비자 편익을 증진**하며, **경기도 지역 경제를 더욱 활성화**하는 가장 효과적인 방안입니다. 긍정적인 검토를 부탁드립니다.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const chartCtx = document.getElementById('commissionChart').getContext('2d');
+            new Chart(chartCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['당근 포장주문·QR오더', '땡겨요', '공공배달앱 (평균)'],
+                    datasets: [{
+                        label: '중개수수료 (%)',
+                        data: [0, 2, 1.5],
+                        backgroundColor: [
+                            'rgba(251, 146, 60, 0.8)',
+                            'rgba(168, 162, 158, 0.6)',
+                            'rgba(168, 162, 158, 0.6)',
+                        ],
+                        borderColor: [
+                             'rgba(249, 115, 22, 1)',
+                             'rgba(120, 113, 108, 1)',
+                             'rgba(120, 113, 108, 1)',
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` 중개수수료: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '수수료율 (%)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            const tabs = document.querySelectorAll('.comparison-tab');
+            const contents = document.querySelectorAll('.comparison-info');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(item => {
+                        item.classList.remove('active-tab', 'font-bold', 'text-orange-600', 'border-b-2', 'border-orange-600');
+                        item.classList.add('text-slate-500');
+                    });
+                    tab.classList.add('active-tab', 'font-bold', 'text-orange-600', 'border-b-2', 'border-orange-600');
+                    tab.classList.remove('text-slate-500');
+
+                    contents.forEach(content => content.classList.add('hidden'));
+                    document.getElementById(tab.dataset.target).classList.remove('hidden');
+                });
+            });
+            
+            const accordionItems = document.querySelectorAll('.accordion-item');
+            accordionItems.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                const content = item.querySelector('.accordion-content');
+                const icon = item.querySelector('.accordion-icon');
+                header.addEventListener('click', () => {
+                    const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+                    
+                    accordionItems.forEach(i => {
+                        i.querySelector('.accordion-content').style.maxHeight = '0px';
+                        i.querySelector('.accordion-icon').style.transform = 'rotate(0deg)';
+                    });
+
+                    if (!isOpen) {
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        icon.style.transform = 'rotate(180deg)';
+                    }
+                });
+            });
+            
+            const navLinks = document.querySelectorAll('a.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: "-50% 0px -50% 0px" });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            navLinks.forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
 
